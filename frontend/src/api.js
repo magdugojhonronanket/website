@@ -42,8 +42,11 @@ async function request(file, { method = 'GET', params, body } = {}) {
   if (!res.ok) {
     if (res.status === 401 && file !== 'login' && file !== 'register' && onAuthLost) onAuthLost();
     // Prefer the API's own message; otherwise show the first part of whatever the server sent.
+    // A host can also answer with { error: { message } }, so only use strings here.
     const raw = text ? text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200) : '';
-    throw new ApiError(data?.error || raw || `Request failed (${res.status})`, res.status);
+    const field = data?.error;
+    const apiMsg = typeof field === 'string' ? field : typeof field?.message === 'string' ? field.message : '';
+    throw new ApiError(apiMsg || raw || `Request failed (${res.status})`, res.status);
   }
   return data;
 }
