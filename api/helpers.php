@@ -7,9 +7,49 @@ header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 ini_set('display_errors', '0');
 
-// 'secure' turns on by itself when the site runs on HTTPS (live hosting).
-$https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['SERVER_PORT'] ?? '') === '443';
-session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
+// ---------------------------------------------------------------- CORS
+// The React app can run on another site (for example Vercel) while this API
+// runs on a PHP host. The browser then needs CORS headers and a cross-site cookie.
+$selfHost = preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? '');
+$origin = rtrim((string)($_SERVER['HTTP_ORIGIN'] ?? ''), '/');
+$originHost = $origin !== '' ? (string)parse_url($origin, PHP_URL_HOST) : '';
+$sameHost = $originHost !== '' && strcasecmp($originHost, $selfHost) === 0;
+$allowed = $sameHost;
+foreach (ALLOWED_ORIGINS as $o) {
+    if ($origin !== '' && strcasecmp(rtrim($o, '/'), $origin) === 0) $allowed = true;
+}
+if ($origin !== '' && !$allowed) {
+    http_response_code(403);
+    echo json_encode(['error' => 'This site is not allowed to use the API. Add it to ALLOWED_ORIGINS in api/config.php.']);
+    exit;
+}
+if ($origin !== '') {
+    header('Access-Control-Allow-Origin: ' . $origin);
+    header('Vary: Origin');
+    header('Access-Control-Allow-Credentials: true');
+}
+// Preflight: the browser asks first before a JSON POST, PUT or DELETE.
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+    header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
+    header('Access-Control-Allow-Headers: Content-Type');
+    header('Access-Control-Max-Age: 86400');
+    http_response_code(204);
+    exit;
+}
+
+// SameSite=None is needed when the app and the API are on different sites.
+// Browsers accept it only with Secure, so the API must run on HTTPS.
+$https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || ($_SERVER['SERVER_PORT'] ?? '') === '443'
+    || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+$crossSite = $origin !== '' && !$sameHost;
+session_set_cookie_params([
+    'lifetime' => 0,
+    'path' => '/',
+    'secure' => $https || $crossSite,
+    'httponly' => true,
+    'samesite' => $crossSite ? 'None' : 'Lax',
+]);
 session_start();
 
 // ---------------------------------------------------------------- responses

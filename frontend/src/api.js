@@ -1,7 +1,8 @@
 // Every call to the PHP API goes through this file.
 // BASE is where your api/ folder is.
 // Dev: vite.config.js forwards /api to Laragon. Built app: api/ sits next to index.html.
-const BASE = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '/api' : './api');
+// VITE_API_URL is for a split deploy, e.g. https://api.example.com/api (no trailing slash).
+const BASE = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '/api' : './api')).replace(/\/$/, '');
 
 export class ApiError extends Error {
   constructor(message, status) {
