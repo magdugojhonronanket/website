@@ -28,7 +28,9 @@ async function request(file, { method = 'GET', params, body } = {}) {
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError('Cannot reach the server. Check that Laragon (Apache and MySQL) is running.', 0);
+    const devHint = 'Cannot reach the server. Check that Laragon (Apache and MySQL) is running.';
+    const liveHint = 'Cannot reach the server. Check your internet connection and try again.';
+    throw new ApiError(import.meta.env.DEV ? devHint : liveHint, 0);
   }
 
   // Read the body as text first, so a PHP error page or a proxy error can still be shown.
