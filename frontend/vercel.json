@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://despite-house-iso-christine.trycloudflare.com/api/:path*"
+      "destination": "https://definitely-iowa-depot-displays.trycloudflare.com/api/:path*"
     }
   ]
 }
