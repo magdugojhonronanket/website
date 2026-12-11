@@ -16,7 +16,14 @@ $originHost = $origin !== '' ? (string)parse_url($origin, PHP_URL_HOST) : '';
 $sameHost = $originHost !== '' && strcasecmp($originHost, $selfHost) === 0;
 $allowed = $sameHost;
 foreach (ALLOWED_ORIGINS as $o) {
-    if ($origin !== '' && strcasecmp(rtrim($o, '/'), $origin) === 0) $allowed = true;
+    if ($origin === '') break;
+    $o = rtrim($o, '/');
+    if (strcasecmp($o, $origin) === 0) $allowed = true;
+    // "*.example.com" allows every subdomain of example.com.
+    if (str_starts_with($o, '*.')) {
+        $suffix = substr($o, 1);
+        if (str_ends_with(strtolower($origin), strtolower($suffix))) $allowed = true;
+    }
 }
 if ($origin !== '' && !$allowed) {
     http_response_code(403);

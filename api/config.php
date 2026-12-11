@@ -22,6 +22,10 @@ define('DB_PASS', setting('DB_PASS', ''));
 // You can also set ALLOWED_ORIGINS="https://a.com,https://b.com" on the server.
 $origins = [
     'https://hatidfile.vercel.app',
+    'https://website-yyqa.ethiodeploy.app',
+    // An entry may start with "*." to allow every subdomain, for example
+    // every preview URL that a host gives to a new deploy.
+    '*.ethiodeploy.app',
     'http://localhost:5173',
 ];
 $extra = getenv('ALLOWED_ORIGINS');
