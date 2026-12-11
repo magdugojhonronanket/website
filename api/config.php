@@ -23,6 +23,8 @@ define('DB_PASS', setting('DB_PASS', ''));
 $origins = [
     'https://hatidfile.vercel.app',
     'https://website-yyqa.ethiodeploy.app',
+    // Every Vercel URL: the main site and the preview URLs of new deploys.
+    '*.vercel.app',
     // An entry may start with "*." to allow every subdomain, for example
     // every preview URL that a host gives to a new deploy.
     '*.ethiodeploy.app',
