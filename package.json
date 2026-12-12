@@ -3,5 +3,8 @@
   "private": true,
   "scripts": {
     "build": "npm --prefix frontend ci && npm --prefix frontend run build"
+  },
+  "dependencies": {
+    "@vercel/global-config": "^1.5.1"
   }
 }
