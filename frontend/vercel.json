@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://ensuring-dive-canal-paintball.trycloudflare.com/api/:path*"
+      "destination": "https://competitive-exam-port-adaptation.trycloudflare.com/api/:path*"
     }
   ]
 }
