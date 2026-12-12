@@ -1,2 +1,5 @@
 .vercel
 .env*
+
+# start-api.ps1 runtime state
+scripts/.start-api-state.json
