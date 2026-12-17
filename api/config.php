@@ -1,9 +1,9 @@
 <?php
 // ============================================================
-// HatidFile API settings. Change these to match YOUR database.
-// Laragon default: user "root", empty password.
-// On live hosting you can write your host's values here, or set them as
-// environment variables with the same names (DB_HOST, DB_NAME, DB_USER, DB_PASS).
+// HatidFile API settings.
+// Uses the local database (Laragon). The site reaches this API
+// through the tunnel, so no hosting database is needed.
+// Environment variables (DB_HOST, DB_NAME, DB_USER, DB_PASS) still win.
 // ============================================================
 function setting(string $name, string $fallback): string
 {

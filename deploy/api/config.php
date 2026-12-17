@@ -1,9 +1,9 @@
 <?php
 // ============================================================
-// HatidFile API settings. Change these to match YOUR database.
-// Laragon default: user "root", empty password.
-// On live hosting you can write your host's values here, or set them as
-// environment variables with the same names (DB_HOST, DB_NAME, DB_USER, DB_PASS).
+// HatidFile API settings.
+// Uses the local database (Laragon). The site reaches this API
+// through the tunnel, so no hosting database is needed.
+// Environment variables (DB_HOST, DB_NAME, DB_USER, DB_PASS) still win.
 // ============================================================
 function setting(string $name, string $fallback): string
 {
@@ -22,6 +22,12 @@ define('DB_PASS', setting('DB_PASS', ''));
 // You can also set ALLOWED_ORIGINS="https://a.com,https://b.com" on the server.
 $origins = [
     'https://hatidfile.vercel.app',
+    'https://website-yyqa.ethiodeploy.app',
+    // Every Vercel URL: the main site and the preview URLs of new deploys.
+    '*.vercel.app',
+    // An entry may start with "*." to allow every subdomain, for example
+    // every preview URL that a host gives to a new deploy.
+    '*.ethiodeploy.app',
     'http://localhost:5173',
 ];
 $extra = getenv('ALLOWED_ORIGINS');
