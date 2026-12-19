@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://weights-under-britain-restored.trycloudflare.com/api/:path*"
+      "destination": "https://imperial-repeated-story-preference.trycloudflare.com/api/:path*"
     }
   ]
 }
