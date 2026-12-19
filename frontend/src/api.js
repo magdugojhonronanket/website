@@ -2,7 +2,16 @@
 // BASE is where your api/ folder is.
 // Dev: vite.config.js forwards /api to Laragon. Built app: api/ sits next to index.html.
 // VITE_API_URL is for a split deploy, e.g. https://api.example.com/api (no trailing slash).
-const BASE = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '/api' : './api')).replace(/\/$/, '');
+// Every call to the PHP API goes through this file.
+// Dev: vite.config.js forwards /api to Laragon.
+// Production: calls the AwardSpace API directly (CORS + cookies are set up in helpers.php).
+// VITE_API_URL can override both, e.g. https://api.example.com/api (no trailing slash).
+const PROD_API = 'https://hatidfile.atwebpages.com/hatidfile';
+
+const BASE = (
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? '/api' : PROD_API)
+).replace(/\/$/, '');
 
 export class ApiError extends Error {
   constructor(message, status) {
@@ -14,6 +23,8 @@ export class ApiError extends Error {
 // App.jsx registers a function here so any 401 (session ended) sends the user back to login.
 let onAuthLost = null;
 export const onUnauthorized = (fn) => { onAuthLost = fn; };
+
+// ... ang nahabilin (request() ug api object) pareho ra sa imong gi-paste
 
 async function request(file, { method = 'GET', params, body } = {}) {
   const clean = Object.entries(params || {}).filter(([, v]) => v !== '' && v != null);
