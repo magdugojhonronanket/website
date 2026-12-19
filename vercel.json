@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://attorney-staffing-sin-mega.trycloudflare.com/api/:path*"
+      "destination": "https://organisation-finger-replaced-nevada.trycloudflare.com/api/:path*"
     }
   ]
 }
