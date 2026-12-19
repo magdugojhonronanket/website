@@ -3,3 +3,6 @@
 
 # start-api.ps1 runtime state
 scripts/.start-api-state.json
+
+# Private settings (DB password)
+api/config.local.php

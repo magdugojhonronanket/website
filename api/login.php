@@ -1,12 +1,12 @@
-
 <?php
 
 require_once __DIR__ . '/helpers.php';
 
-// Only allow POST requests
 if (method() !== 'POST') {
-    fail('Use POST.', 405);
+    header('Allow: POST');
+    fail('Method not allowed.', 405);
 }
+
 
 // Get request body
 $b = body();

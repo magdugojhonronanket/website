@@ -1,4 +1,6 @@
 <?php
+
+ob_start(); // mo-buffer sa stray output aron dili mo-break ang headers
 // Every endpoint starts with: require __DIR__ . '/helpers.php';
 require __DIR__ . '/config.php';
 
