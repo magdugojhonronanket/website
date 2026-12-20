@@ -5,12 +5,15 @@ import https from 'node:https';
 
 const HOST = 'hatidfile.atwebpages.com';
 const BASE_PATH = '/hatidfile/';
-const agent = new https.Agent({ rejectUnauthorized: false });
+const agent = new https.Agent({
+  rejectUnauthorized: false,
+  checkServerIdentity: () => undefined,
+});
 
 function forward(method, path, headers, body) {
   return new Promise((resolve, reject) => {
     const r = https.request(
-      { host: HOST, path, method, headers: { ...headers, host: HOST }, agent, timeout: 15000 },
+      { host: HOST, servername: HOST, path, method, headers: { ...headers, host: HOST }, agent, timeout: 15000 },
       (resp) => {
         const chunks = [];
         resp.on('data', (c) => chunks.push(c));
@@ -50,6 +53,7 @@ export default async function handler(req, res) {
       break;
     } catch (err) {
       if (attempt === 2) {
+        res.setHeader('x-proxy-version', 'v2-nocert');
         res.status(502).json({ error: 'Cannot reach the API server: ' + (err.code || err.message) });
         return;
       }
@@ -57,6 +61,7 @@ export default async function handler(req, res) {
     }
   }
 
+  res.setHeader('x-proxy-version', 'v2-nocert');
   res.status(upstream.status);
   const type = upstream.headers['content-type'];
   if (type) res.setHeader('content-type', type);
