@@ -38,7 +38,8 @@ async function request(file, { method = 'GET', params, body } = {}) {
       headers: body ? { 'Content-Type': 'application/json' } : undefined,
       body: body ? JSON.stringify(body) : undefined,
     });
-  } catch {
+  } catch (err) {
+    console.error('API fetch failed:', `${BASE}/${file}.php`, err);
     const devHint = 'Cannot reach the server. Check that Laragon (Apache and MySQL) is running.';
     const liveHint = 'Cannot reach the server. Check your internet connection and try again.';
     throw new ApiError(import.meta.env.DEV ? devHint : liveHint, 0);
