@@ -2,12 +2,20 @@
 // Dev: vite.config.js forwards /api to Laragon.
 // Production: /api is proxied by Vercel (vercel.json) to the AwardSpace API.
 // VITE_API_URL can override both, e.g. https://api.example.com/api (no trailing slash).
-const PROD_API = '/api';
+
+// HatidFile API configuration
+// Development: Laragon
+// Production: AwardSpace PHP API
+
+const DEV_API = '/api';
+
+const PROD_API = 'https://hatidfile.atwebpages.com/api';
 
 const BASE = (
   import.meta.env.VITE_API_URL ||
-  (import.meta.env.DEV ? '/api' : PROD_API)
-).replace(/\/$/, '');
+  (import.meta.env.DEV ? DEV_API : PROD_API)
+).replace(/\/+$/, '');
+
 
 export class ApiError extends Error {
   constructor(message, status) {
