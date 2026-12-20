@@ -22,7 +22,7 @@ define('DB_USER', setting('DB_USER', '4809167_hatidfile'));
 
 // Change this to your NEW database password.
 // Do not share your password publicly.
-define('DB_PASS', setting('DB_PASS', 'YOUR_NEW_DATABASE_PASSWORD'));
+define('DB_PASS', setting('DB_PASS', 'ronanket@123'));
 
 // CORS SETTINGS
 $origins = [
