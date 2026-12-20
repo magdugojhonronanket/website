@@ -4,7 +4,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://hatidfile.atwebpages.com/hatidfile/:path*"
+      "destination": "http://hatidfile.atwebpages.com/hatidfile/:path*"
     }
   ]
 }
