@@ -7,12 +7,12 @@
 // Development: Laragon
 // Production: AwardSpace PHP API
 
-const DEV_API = '/api';
-const PROD_API = 'https://hatidfile.atwebpages.com/hatidfile';
+const PROD_API = '/api';
+
 
 const BASE = (
   import.meta.env.VITE_API_URL ||
-  (import.meta.env.DEV ? DEV_API : PROD_API)
+  (import.meta.env.DEV ? PROD_API : PROD_API)
 ).replace(/\/+$/, '');
 export class ApiError extends Error {
   constructor(message, status) {
