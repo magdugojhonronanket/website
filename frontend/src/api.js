@@ -6,7 +6,7 @@
 // Dev: vite.config.js forwards /api to Laragon.
 // Production: calls the AwardSpace API directly (CORS + cookies are set up in helpers.php).
 // VITE_API_URL can override both, e.g. https://api.example.com/api (no trailing slash).
-const PROD_API = 'https://hatidfile.atwebpages.com/hatidfile';
+const PROD_API = '/api';
 
 const BASE = (
   import.meta.env.VITE_API_URL ||
