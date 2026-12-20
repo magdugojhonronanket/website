@@ -1,4 +1,15 @@
 {
   "buildCommand": "npm --prefix frontend ci && npm --prefix frontend run build",
+<<<<<<< HEAD
   "outputDirectory": "frontend/dist"
 }
+=======
+  "outputDirectory": "frontend/dist",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://hatidfile.atwebpages.com/hatidfile/:path*"
+    }
+  ]
+}
+>>>>>>> 32e366a3486652c507f615826163ba8390a03d65

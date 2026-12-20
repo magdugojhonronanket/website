@@ -27,7 +27,7 @@ if (is_file($local)) {
 define('DB_HOST', setting('DB_HOST', 'fdb1029.awardspace.net'));
 define('DB_NAME', setting('DB_NAME', '4809167_hatidfile'));
 define('DB_USER', setting('DB_USER', '4809167_hatidfile'));
-define('DB_PASS', setting('DB_PASS', ''));
+define('DB_PASS', setting('DB_PASS', 'ronan@123'));
 
 // CORS SETTINGS
 $origins = [
