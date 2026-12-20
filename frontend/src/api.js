@@ -8,15 +8,12 @@
 // Production: AwardSpace PHP API
 
 const DEV_API = '/api';
-
-const PROD_API = 'https://hatidfile.atwebpages.com/api';
+const PROD_API = 'https://hatidfile.atwebpages.com/hatidfile';
 
 const BASE = (
   import.meta.env.VITE_API_URL ||
   (import.meta.env.DEV ? DEV_API : PROD_API)
 ).replace(/\/+$/, '');
-
-
 export class ApiError extends Error {
   constructor(message, status) {
     super(message);
