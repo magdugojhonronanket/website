@@ -73,6 +73,7 @@ export default function Lot({ user }) {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
   const [leavingId, setLeavingId] = useState(null);
+  const [q, setQ] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -121,9 +122,19 @@ export default function Lot({ user }) {
     if (window.confirm(`Mark ${who} as done parking? The car leaves ${slot.slot_code}.`)) change(slot, 'completed');
   }
 
+  // Search by slot code, driver name or plate number.
+  const term = q.trim().toLowerCase();
+  const match = (s) => {
+    if (!term) return true;
+    const c = s.current || {};
+    return [s.slot_code, c.plate_number, c.driver_name]
+      .some((v) => v && String(v).toLowerCase().includes(term));
+  };
+  const shown = slots.filter(match);
+
   // Group the slots by area (Main Gate, Library, ...)
   const areas = [];
-  slots.forEach((s) => {
+  shown.forEach((s) => {
     let g = areas.find((a) => a.name === s.area);
     if (!g) { g = { name: s.area, slots: [] }; areas.push(g); }
     g.slots.push(s);
@@ -138,6 +149,12 @@ export default function Lot({ user }) {
         <button className="btn" onClick={load}>Refresh</button>
       </div>
 
+      <div className="toolbar">
+        <input type="search" placeholder="Search slot, driver or plate"
+               aria-label="Search slot, driver or plate number"
+               value={q} onChange={(e) => setQ(e.target.value)} />
+      </div>
+
       <ul className="lot-legend" aria-label="Legend">
         <li><span className="dot dot-free" /> Free ({count('free')})</li>
         <li><span className="dot dot-reserved" /> Reserved ({count('reserved')})</li>
@@ -149,6 +166,9 @@ export default function Lot({ user }) {
       <Notice>{error}</Notice>
       {loading && <p className="count">Loading…</p>}
       {!loading && !error && slots.length === 0 && <p className="empty">No parking slots yet.</p>}
+      {!loading && !error && slots.length > 0 && shown.length === 0 && (
+        <p className="empty">No slots match your search.</p>
+      )}
 
       {areas.map((a) => (
         <div className="lot-area" key={a.name}>

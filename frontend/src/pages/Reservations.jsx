@@ -174,7 +174,7 @@ export default function Reservations({ user }) {
       )}
 
       <div className="toolbar">
-        <input type="search" placeholder="Search plate, slot or driver" aria-label="Search"
+        <input type="search" placeholder="Search slot, driver or plate" aria-label="Search"
                value={q} onChange={(e) => setQ(e.target.value)} />
         <select aria-label="Status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
           <option value="">All statuses</option>
