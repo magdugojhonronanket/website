@@ -1,10 +1,6 @@
 // Every call to the PHP API goes through this file.
-// BASE is where your api/ folder is.
-// Dev: vite.config.js forwards /api to Laragon. Built app: api/ sits next to index.html.
-// VITE_API_URL is for a split deploy, e.g. https://api.example.com/api (no trailing slash).
-// Every call to the PHP API goes through this file.
 // Dev: vite.config.js forwards /api to Laragon.
-// Production: calls the AwardSpace API directly (CORS + cookies are set up in helpers.php).
+// Production: /api is proxied by Vercel (vercel.json) to the AwardSpace API.
 // VITE_API_URL can override both, e.g. https://api.example.com/api (no trailing slash).
 const PROD_API = '/api';
 
@@ -24,34 +20,43 @@ export class ApiError extends Error {
 let onAuthLost = null;
 export const onUnauthorized = (fn) => { onAuthLost = fn; };
 
-// ... ang nahabilin (request() ug api object) pareho ra sa imong gi-paste
-
 async function request(file, { method = 'GET', params, body } = {}) {
   const clean = Object.entries(params || {}).filter(([, v]) => v !== '' && v != null);
   const qs = clean.length ? '?' + new URLSearchParams(clean) : '';
 
   let res;
-  try {
-    res = await fetch(`${BASE}/${file}.php${qs}`, {
-      method,
-      credentials: 'include', // sends the login cookie
-      headers: body ? { 'Content-Type': 'application/json' } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
-    });
-  } catch (err) {
-    console.error('API fetch failed:', `${BASE}/${file}.php`, err);
-    const devHint = 'Cannot reach the server. Check that Laragon (Apache and MySQL) is running.';
-    const liveHint = 'Cannot reach the server. Check your internet connection and try again.';
-    throw new ApiError(import.meta.env.DEV ? devHint : liveHint, 0);
-  }
-
-  // Read the body as text first, so a PHP error page or a proxy error can still be shown.
   let text = '';
   let data = null;
-  try {
-    text = await res.text();
-    data = text ? JSON.parse(text) : null;
-  } catch { /* the server sent something that is not JSON */ }
+
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      res = await fetch(`${BASE}/${file}.php${qs}`, {
+        method,
+        credentials: 'include', // sends the login cookie
+        headers: body ? { 'Content-Type': 'application/json' } : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch (err) {
+      console.error('API fetch failed:', `${BASE}/${file}.php`, err);
+      const devHint = 'Cannot reach the server. Check that Laragon (Apache and MySQL) is running.';
+      const liveHint = 'Cannot reach the server. Check your internet connection and try again.';
+      throw new ApiError(import.meta.env.DEV ? devHint : liveHint, 0);
+    }
+
+    // Read the body as text first, so a PHP error page or a proxy error can still be shown.
+    text = '';
+    data = null;
+    try {
+      text = await res.text();
+      data = text ? JSON.parse(text) : null;
+    } catch { /* the server sent something that is not JSON */ }
+
+    // Vercel could not find the API host (DNS error). The request never reached PHP,
+    // so it is safe to try again, even for POST/PUT/DELETE.
+    const proxyDnsFail = res.status === 502 && text.includes('DNS_HOSTNAME_NOT_FOUND');
+    if (!proxyDnsFail || attempt === 3) break;
+    await new Promise((r) => setTimeout(r, 700 * (attempt + 1)));
+  }
 
   if (!res.ok) {
     if (res.status === 401 && file !== 'login' && file !== 'register' && onAuthLost) onAuthLost();
