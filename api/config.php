@@ -1,8 +1,6 @@
 
 <?php
-// ============================================================
 // HatidFile API - AwardSpace Configuration
-// ============================================================
 
 if (defined('HATIDFILE_CONFIG_LOADED')) {
     return;
@@ -21,14 +19,16 @@ if (!function_exists('setting')) {
 define('DB_HOST', setting('DB_HOST', 'fdb1029.awardspace.net'));
 define('DB_NAME', setting('DB_NAME', '4809167_hatidfile'));
 define('DB_USER', setting('DB_USER', '4809167_hatidfile'));
-define('DB_PASS', setting('DB_PASS', 'ronan@123'));
+
+// Change this to your NEW database password.
+// Do not share your password publicly.
+define('DB_PASS', setting('DB_PASS', 'YOUR_NEW_DATABASE_PASSWORD'));
 
 // CORS SETTINGS
 $origins = [
     'https://hatidfile.vercel.app',
     'https://website-nine-beta-40.vercel.app',
     'https://hatidfile-git-main-ronan.vercel.app',
-    'https://hatidfile.atwebpages.com',
     'http://localhost:5173',
 ];
 
@@ -45,5 +45,5 @@ if ($extra) {
 
 define('ALLOWED_ORIGINS', array_values(array_unique($origins)));
 
-// PHILIPPINE TIMEZONE
+// TIMEZONE
 date_default_timezone_set('Asia/Manila');
