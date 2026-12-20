@@ -51,9 +51,12 @@ async function request(file, { method = 'GET', params, body } = {}) {
       data = text ? JSON.parse(text) : null;
     } catch { /* the server sent something that is not JSON */ }
 
-    // Vercel could not find the API host (DNS error). The request never reached PHP,
-    // so it is safe to try again, even for POST/PUT/DELETE.
-    const proxyDnsFail = res.status === 502 && text.includes('DNS_HOSTNAME_NOT_FOUND');
+    // 502 from the Vercel proxy: the request never reached PHP.
+    // GET is always safe to retry; POST/PUT/DELETE only when it is clearly a DNS error.
+    const dnsFail =
+      text.includes('DNS_HOSTNAME_NOT_FOUND') ||
+      res.headers.get('x-vercel-error') === 'DNS_HOSTNAME_NOT_FOUND';
+    const proxyDnsFail = res.status === 502 && (method === 'GET' || dnsFail);
     if (!proxyDnsFail || attempt === 3) break;
     await new Promise((r) => setTimeout(r, 700 * (attempt + 1)));
   }
